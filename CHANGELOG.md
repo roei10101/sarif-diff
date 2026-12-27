@@ -5,6 +5,8 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-27
+
 ### Added
 
 - Comparison of two SARIF 2.1.0 scans into new, fixed, unchanged and suppressed
@@ -14,4 +16,5 @@ and this project follows [Semantic Versioning](https://semver.org/).
 - Page that compares the files in the browser, with search, filters, grouping
   and a dark mode.
 
-[Unreleased]: https://github.com/roei10101/sarif-diff/commits/main
+[Unreleased]: https://github.com/roei10101/sarif-diff/compare/v0.1.0...main
+[0.1.0]: https://github.com/roei10101/sarif-diff/releases/tag/v0.1.0

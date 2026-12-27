@@ -11,6 +11,7 @@ export function finding(overrides: Partial<Finding> = {}): Finding {
     line: 10,
     fingerprints: {},
     suppressed: false,
+    origin: { run: 0, result: 0 },
     ...overrides,
   };
 }

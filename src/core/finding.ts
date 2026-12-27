@@ -16,10 +16,20 @@ export interface Finding {
   /** `fingerprints` and `partialFingerprints` of the result, merged. */
   fingerprints: Readonly<Record<string, string>>;
   suppressed: boolean;
+  /** Which entry of the report's logs this finding was read from. */
+  origin: Origin;
   /** What the rule is about, as plain text. */
   help?: string;
   /** Link to the rule's documentation. Always http or https. */
   helpUri?: string;
+}
+
+/** The place of a result in the SARIF logs of a report. */
+export interface Origin {
+  /** Index of the run, counted over all files of the report. */
+  run: number;
+  /** Index in the "results" of that run. */
+  result: number;
 }
 
 /** A tool that ran, whether or not it found anything. */
@@ -31,6 +41,7 @@ export interface ToolRun {
 }
 
 export interface Report {
+  /** One entry per run, in the order of the files. */
   tools: ToolRun[];
   findings: Finding[];
 }

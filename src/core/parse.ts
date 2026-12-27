@@ -9,6 +9,11 @@ export class SarifError extends Error {
 
 /** Parses the text of a SARIF 2.1.0 file. */
 export function parseSarif(text: string): Report {
+  return readLog(parseLog(text));
+}
+
+/** Parses the text of a SARIF 2.1.0 file without interpreting its runs. */
+export function parseLog(text: string): Json {
   let log: unknown;
   try {
     // Some Windows tools write a byte order mark, which JSON.parse rejects.
@@ -26,15 +31,28 @@ export function parseSarif(text: string): Report {
     throw new SarifError(`only SARIF 2.1.0 is supported, this file has ${found}`);
   }
 
+  return log;
+}
+
+/** Reads the tools and findings of a log that parseLog accepted. */
+export function readLog(log: Json): Report {
   return mergeReports(array(log, 'runs').map(parseRun));
 }
 
 /** Combines several reports of the same code, such as one file per tool. */
 export function mergeReports(reports: readonly Report[]): Report {
-  return {
-    tools: reports.flatMap((report) => report.tools),
-    findings: reports.flatMap((report) => report.findings),
-  };
+  const tools: ToolRun[] = [];
+  const findings: Finding[] = [];
+  for (const report of reports) {
+    // Every run has one tool, so this is the number of runs before the report.
+    const offset = tools.length;
+    for (const finding of report.findings) {
+      const { run, result } = finding.origin;
+      findings.push({ ...finding, origin: { run: run + offset, result } });
+    }
+    tools.push(...report.tools);
+  }
+  return { tools, findings };
 }
 
 /**
@@ -63,9 +81,11 @@ function parseRun(run: unknown): Report {
     successful: !failed && Array.isArray(get(run, 'results')),
   };
   const rules = new RuleIndex(run);
-  const findings = array(run, 'results')
-    .filter(isFinding)
-    .map((result) => parseResult(run, tool.name, rules, result));
+  const findings = array(run, 'results').flatMap((result, position) =>
+    isFinding(result)
+      ? [{ ...parseResult(run, tool.name, rules, result), origin: { run: 0, result: position } }]
+      : [],
+  );
   return { tools: [tool], findings };
 }
 
@@ -78,7 +98,12 @@ function isFinding(result: unknown): boolean {
   return ['fail', 'review', 'open'].includes(kind) && get(result, 'baselineState') !== 'absent';
 }
 
-function parseResult(run: unknown, tool: string, rules: RuleIndex, result: unknown): Finding {
+function parseResult(
+  run: unknown,
+  tool: string,
+  rules: RuleIndex,
+  result: unknown,
+): Omit<Finding, 'origin'> {
   const rule = rules.find(result);
   const physical = object(array(result, 'locations')[0], 'physicalLocation');
   const region = object(physical, 'region');

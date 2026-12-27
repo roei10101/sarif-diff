@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Finding } from './finding.ts';
-import { parseSarif, relativeTo, SarifError } from './parse.ts';
+import { mergeReports, parseSarif, relativeTo, SarifError } from './parse.ts';
 import { finding, report } from './testing.ts';
 
 const parse = (run: object) => parseSarif(JSON.stringify({ version: '2.1.0', runs: [run] }));
@@ -225,4 +225,15 @@ describe('suppressions', () => {
   ])('%j gives %s', (suppressions, expected) => {
     expect(parseOne({ suppressions }).suppressed).toBe(expected);
   });
+});
+
+it('remembers which run and result a finding came from', () => {
+  const file = (...runs: object[][]) =>
+    parseSarif(JSON.stringify({ version: '2.1.0', runs: runs.map((results) => ({ results })) }));
+  // Skipped results still count, so that the index fits the file.
+  const merged = mergeReports([file([], [{ kind: 'pass' }, {}]), file([{}])]);
+  expect(merged.findings.map(({ origin }) => origin)).toEqual([
+    { run: 1, result: 1 },
+    { run: 2, result: 0 },
+  ]);
 });

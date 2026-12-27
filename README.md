@@ -1,6 +1,7 @@
 # sarif-diff
 
 [![CI](https://github.com/roei10101/sarif-diff/actions/workflows/ci.yml/badge.svg)](https://github.com/roei10101/sarif-diff/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/roei10101/sarif-diff)](https://github.com/roei10101/sarif-diff/releases/latest)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 Shows what changed between two security scans: which findings are new, which

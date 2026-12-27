@@ -1,0 +1,58 @@
+{
+  "name": "sarif-diff",
+  "version": "0.1.0",
+  "description": "See what changed between two security scans: a SARIF diff for the browser and for CI",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "author": "Roei Duenyas",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/roei10101/sarif-diff.git"
+  },
+  "engines": {
+    "node": ">=22.12"
+  },
+  "bin": {
+    "sarif-diff": "dist/cli/cli/bin.js"
+  },
+  "files": [
+    "dist/cli"
+  ],
+  "scripts": {
+    "dev": "vite",
+    "build": "npm run build:cli && npm run build:web",
+    "build:cli": "tsc -p tsconfig.cli.json",
+    "build:web": "vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint . && prettier --check .",
+    "format": "prettier --write .",
+    "test": "vitest run",
+    "coverage": "vitest run --coverage",
+    "e2e": "playwright test",
+    "prepare": "npm run build:cli"
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^22.20.8",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "@vitest/coverage-v8": "^5.1.2",
+    "eslint": "^10.17.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.1",
+    "prettier": "^3.10.3",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.77.0",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  }
+}

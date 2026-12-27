@@ -1,0 +1,6 @@
+dist
+coverage
+examples/*.sarif
+playwright-report
+test-results
+package-lock.json

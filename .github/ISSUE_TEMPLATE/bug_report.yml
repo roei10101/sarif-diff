@@ -1,0 +1,30 @@
+name: Bug report
+description: Something sarif-diff does wrong, including a finding matched to the wrong one
+labels: [bug]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Output of `sarif-diff --version`, or the browser if it is about the page
+    validations:
+      required: true
+  - type: input
+    id: tool
+    attributes:
+      label: Scanner
+      description: The tool that wrote the SARIF files, with its version
+  - type: textarea
+    id: input
+    attributes:
+      label: Minimal input
+      description: The results from both files that show the problem. Remove anything confidential first.
+      render: json
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected and actual result
+    validations:
+      required: true

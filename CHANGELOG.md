@@ -1,0 +1,17 @@
+# Changelog
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project follows [Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+### Added
+
+- Comparison of two SARIF 2.1.0 scans into new, fixed, unchanged and suppressed
+  findings, by fingerprint, position, code and message.
+- Command with text, Markdown and JSON output, a `--fail-on` gate for new
+  findings, and a separate exit status for incomplete scans.
+- Page that compares the files in the browser, with search, filters, grouping
+  and a dark mode.
+
+[Unreleased]: https://github.com/roei10101/sarif-diff/commits/main

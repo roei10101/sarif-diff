@@ -1,0 +1,298 @@
+{
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Bandit",
+          "organization": "PyCQA",
+          "rules": [
+            {
+              "id": "B404",
+              "name": "blacklist",
+              "properties": {
+                "tags": ["security", "external/cwe/cwe-78"],
+                "precision": "high"
+              },
+              "helpUri": "https://bandit.readthedocs.io/en/1.9.4/blacklists/blacklist_imports.html#b404-import-subprocess"
+            },
+            {
+              "id": "B506",
+              "name": "yaml_load",
+              "properties": {
+                "tags": ["security", "external/cwe/cwe-20"],
+                "precision": "high"
+              },
+              "helpUri": "https://bandit.readthedocs.io/en/1.9.4/plugins/b506_yaml_load.html"
+            },
+            {
+              "id": "B324",
+              "name": "hashlib",
+              "properties": {
+                "tags": ["security", "external/cwe/cwe-327"],
+                "precision": "high"
+              },
+              "helpUri": "https://bandit.readthedocs.io/en/1.9.4/plugins/b324_hashlib.html"
+            },
+            {
+              "id": "B501",
+              "name": "request_with_no_cert_validation",
+              "properties": {
+                "tags": ["security", "external/cwe/cwe-295"],
+                "precision": "high"
+              },
+              "helpUri": "https://bandit.readthedocs.io/en/1.9.4/plugins/b501_request_with_no_cert_validation.html"
+            },
+            {
+              "id": "B602",
+              "name": "subprocess_popen_with_shell_equals_true",
+              "properties": {
+                "tags": ["security", "external/cwe/cwe-78"],
+                "precision": "high"
+              },
+              "helpUri": "https://bandit.readthedocs.io/en/1.9.4/plugins/b602_subprocess_popen_with_shell_equals_true.html"
+            }
+          ],
+          "version": "1.9.4",
+          "semanticVersion": "1.9.4"
+        }
+      },
+      "invocations": [
+        {
+          "executionSuccessful": true,
+          "endTimeUtc": "2026-12-27T07:10:09Z"
+        }
+      ],
+      "properties": {
+        "metrics": {
+          "_totals": {
+            "loc": 20,
+            "nosec": 0,
+            "skipped_tests": 0,
+            "SEVERITY.UNDEFINED": 0,
+            "CONFIDENCE.UNDEFINED": 0,
+            "SEVERITY.LOW": 1,
+            "CONFIDENCE.LOW": 0,
+            "SEVERITY.MEDIUM": 1,
+            "CONFIDENCE.MEDIUM": 0,
+            "SEVERITY.HIGH": 3,
+            "CONFIDENCE.HIGH": 5
+          },
+          "./exports.py": {
+            "loc": 16,
+            "nosec": 0,
+            "skipped_tests": 0,
+            "SEVERITY.UNDEFINED": 0,
+            "SEVERITY.LOW": 1,
+            "SEVERITY.MEDIUM": 1,
+            "SEVERITY.HIGH": 3,
+            "CONFIDENCE.UNDEFINED": 0,
+            "CONFIDENCE.LOW": 0,
+            "CONFIDENCE.MEDIUM": 0,
+            "CONFIDENCE.HIGH": 5
+          },
+          "./keys.py": {
+            "loc": 4,
+            "nosec": 0,
+            "skipped_tests": 0,
+            "SEVERITY.UNDEFINED": 0,
+            "SEVERITY.LOW": 0,
+            "SEVERITY.MEDIUM": 0,
+            "SEVERITY.HIGH": 0,
+            "CONFIDENCE.UNDEFINED": 0,
+            "CONFIDENCE.LOW": 0,
+            "CONFIDENCE.MEDIUM": 0,
+            "CONFIDENCE.HIGH": 0
+          }
+        }
+      },
+      "results": [
+        {
+          "message": {
+            "text": "Consider possible security implications associated with the subprocess module."
+          },
+          "level": "note",
+          "locations": [
+            {
+              "physicalLocation": {
+                "region": {
+                  "snippet": {
+                    "text": "import subprocess\n"
+                  },
+                  "endColumn": 18,
+                  "endLine": 4,
+                  "startColumn": 1,
+                  "startLine": 4
+                },
+                "artifactLocation": {
+                  "uri": "exports.py"
+                },
+                "contextRegion": {
+                  "snippet": {
+                    "text": "import hashlib\nimport subprocess\n\n"
+                  },
+                  "endLine": 5,
+                  "startLine": 3
+                }
+              }
+            }
+          ],
+          "properties": {
+            "issue_confidence": "HIGH",
+            "issue_severity": "LOW"
+          },
+          "ruleId": "B404",
+          "ruleIndex": 0
+        },
+        {
+          "message": {
+            "text": "Use of unsafe yaml load. Allows instantiation of arbitrary objects. Consider yaml.safe_load()."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "region": {
+                  "snippet": {
+                    "text": "        return yaml.load(handle, Loader=yaml.Loader)\n"
+                  },
+                  "endColumn": 53,
+                  "endLine": 12,
+                  "startColumn": 16,
+                  "startLine": 12
+                },
+                "artifactLocation": {
+                  "uri": "exports.py"
+                },
+                "contextRegion": {
+                  "snippet": {
+                    "text": "    with open(path) as handle:\n        return yaml.load(handle, Loader=yaml.Loader)\n\n"
+                  },
+                  "endLine": 13,
+                  "startLine": 11
+                }
+              }
+            }
+          ],
+          "properties": {
+            "issue_confidence": "HIGH",
+            "issue_severity": "MEDIUM"
+          },
+          "ruleId": "B506",
+          "ruleIndex": 1
+        },
+        {
+          "message": {
+            "text": "Use of weak MD5 hash for security. Consider usedforsecurity=False"
+          },
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "region": {
+                  "snippet": {
+                    "text": "    return hashlib.md5(data).hexdigest()\n"
+                  },
+                  "endColumn": 29,
+                  "endLine": 16,
+                  "startColumn": 12,
+                  "startLine": 16
+                },
+                "artifactLocation": {
+                  "uri": "exports.py"
+                },
+                "contextRegion": {
+                  "snippet": {
+                    "text": "def checksum(data):\n    return hashlib.md5(data).hexdigest()\n\n"
+                  },
+                  "endLine": 17,
+                  "startLine": 15
+                }
+              }
+            }
+          ],
+          "properties": {
+            "issue_confidence": "HIGH",
+            "issue_severity": "HIGH"
+          },
+          "ruleId": "B324",
+          "ruleIndex": 2
+        },
+        {
+          "message": {
+            "text": "Call to requests with verify=False disabling SSL certificate checks, security issue."
+          },
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "region": {
+                  "snippet": {
+                    "text": "    response = requests.get(f\"{base_url}/customers/{customer_id}\", verify=False, timeout=10)\n"
+                  },
+                  "endColumn": 93,
+                  "endLine": 20,
+                  "startColumn": 16,
+                  "startLine": 20
+                },
+                "artifactLocation": {
+                  "uri": "exports.py"
+                },
+                "contextRegion": {
+                  "snippet": {
+                    "text": "def fetch_customer(base_url, customer_id):\n    response = requests.get(f\"{base_url}/customers/{customer_id}\", verify=False, timeout=10)\n    response.raise_for_status()\n"
+                  },
+                  "endLine": 21,
+                  "startLine": 19
+                }
+              }
+            }
+          ],
+          "properties": {
+            "issue_confidence": "HIGH",
+            "issue_severity": "HIGH"
+          },
+          "ruleId": "B501",
+          "ruleIndex": 3
+        },
+        {
+          "message": {
+            "text": "subprocess call with shell=True identified, security issue."
+          },
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "region": {
+                  "snippet": {
+                    "text": "    subprocess.run(f\"scp {archive} {host}:/exports/\", shell=True, check=True)\n"
+                  },
+                  "endColumn": 78,
+                  "endLine": 26,
+                  "startColumn": 5,
+                  "startLine": 26
+                },
+                "artifactLocation": {
+                  "uri": "exports.py"
+                },
+                "contextRegion": {
+                  "snippet": {
+                    "text": "def upload(archive, host):\n    subprocess.run(f\"scp {archive} {host}:/exports/\", shell=True, check=True)\n"
+                  },
+                  "endLine": 26,
+                  "startLine": 25
+                }
+              }
+            }
+          ],
+          "properties": {
+            "issue_confidence": "HIGH",
+            "issue_severity": "HIGH"
+          },
+          "ruleId": "B602",
+          "ruleIndex": 4
+        }
+      ]
+    }
+  ],
+  "version": "2.1.0",
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json"
+}

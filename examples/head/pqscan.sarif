@@ -1,0 +1,408 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "pqscan",
+          "version": "0.5.1-0.20261226070107-ef6f26eed916",
+          "informationUri": "https://github.com/roei10101/pqscan",
+          "rules": [
+            {
+              "id": "PQC001",
+              "name": "rsa-key-transport",
+              "shortDescription": {
+                "text": "RSA encryption or RSA key transport"
+              },
+              "fullDescription": {
+                "text": "Traffic recorded today can be decrypted once a cryptographically relevant quantum computer exists (harvest now, decrypt later)."
+              },
+              "help": {
+                "text": "Traffic recorded today can be decrypted once a cryptographically relevant quantum computer exists (harvest now, decrypt later).\n\nRecommendation: Migrate key establishment to ML-KEM-768 (FIPS 203). In TLS 1.3 prefer the hybrid group X25519MLKEM768, which keeps classical security if ML-KEM is ever broken.",
+                "markdown": "Traffic recorded today can be decrypted once a cryptographically relevant quantum computer exists (harvest now, decrypt later).\n\n**Recommendation:** Migrate key establishment to ML-KEM-768 (FIPS 203). In TLS 1.3 prefer the hybrid group X25519MLKEM768, which keeps classical security if ML-KEM is ever broken."
+              },
+              "helpUri": "https://github.com/roei10101/pqscan#rules",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": ["security", "cryptography", "post-quantum"],
+                "precision": "high",
+                "security-severity": "8.0"
+              }
+            },
+            {
+              "id": "PQC002",
+              "name": "ecdh-key-agreement",
+              "shortDescription": {
+                "text": "Elliptic-curve Diffie-Hellman key agreement"
+              },
+              "fullDescription": {
+                "text": "Traffic recorded today can be decrypted once a cryptographically relevant quantum computer exists (harvest now, decrypt later)."
+              },
+              "help": {
+                "text": "Traffic recorded today can be decrypted once a cryptographically relevant quantum computer exists (harvest now, decrypt later).\n\nRecommendation: Migrate key establishment to ML-KEM-768 (FIPS 203). In TLS 1.3 prefer the hybrid group X25519MLKEM768, which keeps classical security if ML-KEM is ever broken.",
+                "markdown": "Traffic recorded today can be decrypted once a cryptographically relevant quantum computer exists (harvest now, decrypt later).\n\n**Recommendation:** Migrate key establishment to ML-KEM-768 (FIPS 203). In TLS 1.3 prefer the hybrid group X25519MLKEM768, which keeps classical security if ML-KEM is ever broken."
+              },
+              "helpUri": "https://github.com/roei10101/pqscan#rules",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": ["security", "cryptography", "post-quantum"],
+                "precision": "high",
+                "security-severity": "8.0"
+              }
+            },
+            {
+              "id": "PQC003",
+              "name": "ffdh-key-agreement",
+              "shortDescription": {
+                "text": "Finite-field Diffie-Hellman key agreement"
+              },
+              "fullDescription": {
+                "text": "Traffic recorded today can be decrypted once a cryptographically relevant quantum computer exists (harvest now, decrypt later)."
+              },
+              "help": {
+                "text": "Traffic recorded today can be decrypted once a cryptographically relevant quantum computer exists (harvest now, decrypt later).\n\nRecommendation: Migrate key establishment to ML-KEM-768 (FIPS 203). In TLS 1.3 prefer the hybrid group X25519MLKEM768, which keeps classical security if ML-KEM is ever broken.",
+                "markdown": "Traffic recorded today can be decrypted once a cryptographically relevant quantum computer exists (harvest now, decrypt later).\n\n**Recommendation:** Migrate key establishment to ML-KEM-768 (FIPS 203). In TLS 1.3 prefer the hybrid group X25519MLKEM768, which keeps classical security if ML-KEM is ever broken."
+              },
+              "helpUri": "https://github.com/roei10101/pqscan#rules",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": ["security", "cryptography", "post-quantum"],
+                "precision": "high",
+                "security-severity": "8.0"
+              }
+            },
+            {
+              "id": "PQC004",
+              "name": "rsa-signature",
+              "shortDescription": {
+                "text": "RSA signature (PKCS #1 v1.5 or PSS)"
+              },
+              "fullDescription": {
+                "text": "Shor's algorithm breaks this scheme, which allows signature forgery once a cryptographically relevant quantum computer exists. NIST IR 8547 disallows it after 2035."
+              },
+              "help": {
+                "text": "Shor's algorithm breaks this scheme, which allows signature forgery once a cryptographically relevant quantum computer exists. NIST IR 8547 disallows it after 2035.\n\nRecommendation: Plan a move to ML-DSA-65 (FIPS 204) for signatures; use SLH-DSA (FIPS 205) where a conservative hash-based scheme is worth the larger signatures, such as long-lived roots or firmware.",
+                "markdown": "Shor's algorithm breaks this scheme, which allows signature forgery once a cryptographically relevant quantum computer exists. NIST IR 8547 disallows it after 2035.\n\n**Recommendation:** Plan a move to ML-DSA-65 (FIPS 204) for signatures; use SLH-DSA (FIPS 205) where a conservative hash-based scheme is worth the larger signatures, such as long-lived roots or firmware."
+              },
+              "helpUri": "https://github.com/roei10101/pqscan#rules",
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "tags": ["security", "cryptography", "post-quantum"],
+                "precision": "high",
+                "security-severity": "5.5"
+              }
+            },
+            {
+              "id": "PQC005",
+              "name": "ecdsa-signature",
+              "shortDescription": {
+                "text": "ECDSA signature"
+              },
+              "fullDescription": {
+                "text": "Shor's algorithm breaks this scheme, which allows signature forgery once a cryptographically relevant quantum computer exists. NIST IR 8547 disallows it after 2035."
+              },
+              "help": {
+                "text": "Shor's algorithm breaks this scheme, which allows signature forgery once a cryptographically relevant quantum computer exists. NIST IR 8547 disallows it after 2035.\n\nRecommendation: Plan a move to ML-DSA-65 (FIPS 204) for signatures; use SLH-DSA (FIPS 205) where a conservative hash-based scheme is worth the larger signatures, such as long-lived roots or firmware.",
+                "markdown": "Shor's algorithm breaks this scheme, which allows signature forgery once a cryptographically relevant quantum computer exists. NIST IR 8547 disallows it after 2035.\n\n**Recommendation:** Plan a move to ML-DSA-65 (FIPS 204) for signatures; use SLH-DSA (FIPS 205) where a conservative hash-based scheme is worth the larger signatures, such as long-lived roots or firmware."
+              },
+              "helpUri": "https://github.com/roei10101/pqscan#rules",
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "tags": ["security", "cryptography", "post-quantum"],
+                "precision": "high",
+                "security-severity": "5.5"
+              }
+            },
+            {
+              "id": "PQC006",
+              "name": "eddsa-signature",
+              "shortDescription": {
+                "text": "EdDSA signature (Ed25519 or Ed448)"
+              },
+              "fullDescription": {
+                "text": "Shor's algorithm breaks this scheme, which allows signature forgery once a cryptographically relevant quantum computer exists. NIST IR 8547 disallows it after 2035."
+              },
+              "help": {
+                "text": "Shor's algorithm breaks this scheme, which allows signature forgery once a cryptographically relevant quantum computer exists. NIST IR 8547 disallows it after 2035.\n\nRecommendation: Plan a move to ML-DSA-65 (FIPS 204) for signatures; use SLH-DSA (FIPS 205) where a conservative hash-based scheme is worth the larger signatures, such as long-lived roots or firmware.",
+                "markdown": "Shor's algorithm breaks this scheme, which allows signature forgery once a cryptographically relevant quantum computer exists. NIST IR 8547 disallows it after 2035.\n\n**Recommendation:** Plan a move to ML-DSA-65 (FIPS 204) for signatures; use SLH-DSA (FIPS 205) where a conservative hash-based scheme is worth the larger signatures, such as long-lived roots or firmware."
+              },
+              "helpUri": "https://github.com/roei10101/pqscan#rules",
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "tags": ["security", "cryptography", "post-quantum"],
+                "precision": "high",
+                "security-severity": "5.5"
+              }
+            },
+            {
+              "id": "PQC007",
+              "name": "dsa-signature",
+              "shortDescription": {
+                "text": "DSA signature"
+              },
+              "fullDescription": {
+                "text": "FIPS 186-5 no longer approves DSA for generating signatures, and it is also quantum-vulnerable."
+              },
+              "help": {
+                "text": "FIPS 186-5 no longer approves DSA for generating signatures, and it is also quantum-vulnerable.\n\nRecommendation: Plan a move to ML-DSA-65 (FIPS 204) for signatures; use SLH-DSA (FIPS 205) where a conservative hash-based scheme is worth the larger signatures, such as long-lived roots or firmware.",
+                "markdown": "FIPS 186-5 no longer approves DSA for generating signatures, and it is also quantum-vulnerable.\n\n**Recommendation:** Plan a move to ML-DSA-65 (FIPS 204) for signatures; use SLH-DSA (FIPS 205) where a conservative hash-based scheme is worth the larger signatures, such as long-lived roots or firmware."
+              },
+              "helpUri": "https://github.com/roei10101/pqscan#rules",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": ["security", "cryptography", "post-quantum"],
+                "precision": "high",
+                "security-severity": "8.0"
+              }
+            },
+            {
+              "id": "PQC008",
+              "name": "rsa-key",
+              "shortDescription": {
+                "text": "RSA key material"
+              },
+              "fullDescription": {
+                "text": "RSA keys are quantum-vulnerable whether they are used for encryption or signatures. NIST IR 8547 disallows RSA after 2035."
+              },
+              "help": {
+                "text": "RSA keys are quantum-vulnerable whether they are used for encryption or signatures. NIST IR 8547 disallows RSA after 2035.\n\nRecommendation: Replace with ML-KEM-768 (FIPS 203) if the key encrypts or transports keys, or ML-DSA-65 (FIPS 204) if it signs.",
+                "markdown": "RSA keys are quantum-vulnerable whether they are used for encryption or signatures. NIST IR 8547 disallows RSA after 2035.\n\n**Recommendation:** Replace with ML-KEM-768 (FIPS 203) if the key encrypts or transports keys, or ML-DSA-65 (FIPS 204) if it signs."
+              },
+              "helpUri": "https://github.com/roei10101/pqscan#rules",
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "tags": ["security", "cryptography", "post-quantum"],
+                "precision": "high",
+                "security-severity": "5.5"
+              }
+            },
+            {
+              "id": "PQC009",
+              "name": "ec-key",
+              "shortDescription": {
+                "text": "Elliptic-curve key material"
+              },
+              "fullDescription": {
+                "text": "Elliptic-curve keys are quantum-vulnerable whether they are used for ECDH or ECDSA. NIST IR 8547 disallows them after 2035."
+              },
+              "help": {
+                "text": "Elliptic-curve keys are quantum-vulnerable whether they are used for ECDH or ECDSA. NIST IR 8547 disallows them after 2035.\n\nRecommendation: Replace with ML-KEM-768 (FIPS 203) if the key is used for key agreement, or ML-DSA-65 (FIPS 204) if it signs.",
+                "markdown": "Elliptic-curve keys are quantum-vulnerable whether they are used for ECDH or ECDSA. NIST IR 8547 disallows them after 2035.\n\n**Recommendation:** Replace with ML-KEM-768 (FIPS 203) if the key is used for key agreement, or ML-DSA-65 (FIPS 204) if it signs."
+              },
+              "helpUri": "https://github.com/roei10101/pqscan#rules",
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "tags": ["security", "cryptography", "post-quantum"],
+                "precision": "high",
+                "security-severity": "5.5"
+              }
+            },
+            {
+              "id": "PQC010",
+              "name": "weak-key-size",
+              "shortDescription": {
+                "text": "RSA or Diffie-Hellman modulus below 2048 bits"
+              },
+              "fullDescription": {
+                "text": "Moduli under 2048 bits give less than 112 bits of security and are attackable with classical computers today."
+              },
+              "help": {
+                "text": "Moduli under 2048 bits give less than 112 bits of security and are attackable with classical computers today.\n\nRecommendation: Move straight to the post-quantum replacement (ML-KEM or ML-DSA). If that is not yet possible, use at least 3072-bit RSA as a stopgap.",
+                "markdown": "Moduli under 2048 bits give less than 112 bits of security and are attackable with classical computers today.\n\n**Recommendation:** Move straight to the post-quantum replacement (ML-KEM or ML-DSA). If that is not yet possible, use at least 3072-bit RSA as a stopgap."
+              },
+              "helpUri": "https://github.com/roei10101/pqscan#rules",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": ["security", "cryptography", "post-quantum"],
+                "precision": "high",
+                "security-severity": "9.5"
+              }
+            },
+            {
+              "id": "PQC011",
+              "name": "weak-hash",
+              "shortDescription": {
+                "text": "MD5 or SHA-1"
+              },
+              "fullDescription": {
+                "text": "Practical collision attacks exist against MD5 and SHA-1, independent of quantum computing."
+              },
+              "help": {
+                "text": "Practical collision attacks exist against MD5 and SHA-1, independent of quantum computing.\n\nRecommendation: Use SHA-384 or SHA-512 (or SHA3-384). SHA-256 remains acceptable outside CNSA 2.0 scope.",
+                "markdown": "Practical collision attacks exist against MD5 and SHA-1, independent of quantum computing.\n\n**Recommendation:** Use SHA-384 or SHA-512 (or SHA3-384). SHA-256 remains acceptable outside CNSA 2.0 scope."
+              },
+              "helpUri": "https://github.com/roei10101/pqscan#rules",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": ["security", "cryptography", "post-quantum"],
+                "precision": "high",
+                "security-severity": "8.0"
+              }
+            },
+            {
+              "id": "PQC012",
+              "name": "weak-cipher",
+              "shortDescription": {
+                "text": "Broken or legacy symmetric cipher (DES, 3DES, RC4, NULL, export grade)"
+              },
+              "fullDescription": {
+                "text": "These ciphers are broken or deprecated by classical attacks alone."
+              },
+              "help": {
+                "text": "These ciphers are broken or deprecated by classical attacks alone.\n\nRecommendation: Use AES-256-GCM or ChaCha20-Poly1305. AES-256 keeps an adequate margin against Grover's algorithm.",
+                "markdown": "These ciphers are broken or deprecated by classical attacks alone.\n\n**Recommendation:** Use AES-256-GCM or ChaCha20-Poly1305. AES-256 keeps an adequate margin against Grover's algorithm."
+              },
+              "helpUri": "https://github.com/roei10101/pqscan#rules",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": ["security", "cryptography", "post-quantum"],
+                "precision": "high",
+                "security-severity": "9.5"
+              }
+            },
+            {
+              "id": "PQC013",
+              "name": "tls-classical-groups",
+              "shortDescription": {
+                "text": "TLS key-exchange groups without a post-quantum hybrid"
+              },
+              "fullDescription": {
+                "text": "Every configured group is classical (ECDHE or FFDHE), so recorded sessions are exposed to harvest-now-decrypt-later attacks."
+              },
+              "help": {
+                "text": "Every configured group is classical (ECDHE or FFDHE), so recorded sessions are exposed to harvest-now-decrypt-later attacks.\n\nRecommendation: Put X25519MLKEM768 first in the group list (supported by OpenSSL 3.5+ and Go 1.24+) and keep X25519 as a fallback for older clients.",
+                "markdown": "Every configured group is classical (ECDHE or FFDHE), so recorded sessions are exposed to harvest-now-decrypt-later attacks.\n\n**Recommendation:** Put X25519MLKEM768 first in the group list (supported by OpenSSL 3.5+ and Go 1.24+) and keep X25519 as a fallback for older clients."
+              },
+              "helpUri": "https://github.com/roei10101/pqscan#rules",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": ["security", "cryptography", "post-quantum"],
+                "precision": "high",
+                "security-severity": "8.0"
+              }
+            },
+            {
+              "id": "PQC014",
+              "name": "ssh-classical-kex",
+              "shortDescription": {
+                "text": "SSH key exchange without a post-quantum hybrid"
+              },
+              "fullDescription": {
+                "text": "Every offered method is classical (ECDH or finite-field DH), so recorded sessions are exposed to harvest-now-decrypt-later attacks."
+              },
+              "help": {
+                "text": "Every offered method is classical (ECDH or finite-field DH), so recorded sessions are exposed to harvest-now-decrypt-later attacks.\n\nRecommendation: Remove the KexAlgorithms override to get OpenSSH's defaults, which prefer a hybrid since 9.0, or put mlkem768x25519-sha256 (OpenSSH 9.9+) and sntrup761x25519-sha512@openssh.com (8.5+) first.",
+                "markdown": "Every offered method is classical (ECDH or finite-field DH), so recorded sessions are exposed to harvest-now-decrypt-later attacks.\n\n**Recommendation:** Remove the KexAlgorithms override to get OpenSSH's defaults, which prefer a hybrid since 9.0, or put mlkem768x25519-sha256 (OpenSSH 9.9+) and sntrup761x25519-sha512@openssh.com (8.5+) first."
+              },
+              "helpUri": "https://github.com/roei10101/pqscan#rules",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": ["security", "cryptography", "post-quantum"],
+                "precision": "high",
+                "security-severity": "8.0"
+              }
+            }
+          ]
+        }
+      },
+      "columnKind": "unicodeCodePoints",
+      "results": [
+        {
+          "ruleId": "PQC011",
+          "ruleIndex": 10,
+          "level": "error",
+          "message": {
+            "text": "MD5: MD5 hash. Use SHA-384 or SHA-512 (or SHA3-384). SHA-256 remains acceptable outside CNSA 2.0 scope."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "exports.py",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 21,
+                  "startColumn": 12
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "PQC008",
+          "ruleIndex": 7,
+          "level": "warning",
+          "message": {
+            "text": "RSA-2048: RSA key generation. Replace with ML-KEM-768 (FIPS 203) if the key encrypts or transports keys, or ML-DSA-65 (FIPS 204) if it signs."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "keys.py",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 7,
+                  "startColumn": 12
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "PQC009",
+          "ruleIndex": 8,
+          "level": "warning",
+          "message": {
+            "text": "EC: elliptic-curve key generation. Replace with ML-KEM-768 (FIPS 203) if the key is used for key agreement, or ML-DSA-65 (FIPS 204) if it signs."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "keys.py",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 11,
+                  "startColumn": 12
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

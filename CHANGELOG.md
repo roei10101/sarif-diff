@@ -5,6 +5,11 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- `--format sarif` writes the head scan with the outcome of the comparison in
+  the `baselineState` of each result (#2).
+
 ## [0.1.0] - 2026-12-27
 
 ### Added

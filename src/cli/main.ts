@@ -2,9 +2,10 @@ import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { DEFAULT_MAX_DRIFT, diffReports, type Diff } from '../core/diff.ts';
-import type { Report } from '../core/finding.ts';
 import { toJson, toMarkdown, toText, withStatus } from '../core/format.ts';
-import { mergeReports, parseSarif, relativeTo, SarifError } from '../core/parse.ts';
+import type { Json } from '../core/json.ts';
+import { mergeReports, parseLog, readLog, relativeTo, SarifError } from '../core/parse.ts';
+import { toSarif } from '../core/sarif.ts';
 import { atLeast, isSeverity, SEVERITIES, type Severity } from '../core/severity.ts';
 
 const USAGE = `Usage: sarif-diff [options] <base> <head>
@@ -15,7 +16,8 @@ Compares two scans of the same code. <base> is the older one. Each is a SARIF
 Options:
   --fail-on <severity>    exit with 1 if a new finding is at least this severe:
                           ${SEVERITIES.join(', ')}
-  --format <format>       text, markdown or json (default: text)
+  --format <format>       text, markdown, json or sarif (default: text);
+                          sarif is the head scan with a baselineState per result
   --output <file>         write the report to a file instead of standard output
   --root <dir>            make absolute paths below this directory relative, for
                           tools such as Ruff and ESLint; can be repeated, once
@@ -33,7 +35,15 @@ Exit status:
   2  wrong usage, unreadable input, or a head scan that is incomplete
 `;
 
-const FORMATS = { text: toText, markdown: toMarkdown, json: toJson };
+/** Formats a comparison. The logs are those of the head scan. */
+type Format = (diff: Diff, head: readonly Json[]) => string;
+
+const FORMATS = {
+  text: toText,
+  markdown: toMarkdown,
+  json: toJson,
+  sarif: toSarif,
+} satisfies Record<string, Format>;
 
 export interface Output {
   stdout: (text: string) => void;
@@ -73,12 +83,14 @@ function run(args: string[], version: string, output: Output): number {
   const format = formatOption(values.format);
   const maxDrift = lineOption(values['max-drift']);
 
+  const baseLogs = readLogs(base);
+  const headLogs = readLogs(head);
   const diff = diffReports(
-    relativeTo(readReport(base), values.root),
-    relativeTo(readReport(head), values.root),
+    relativeTo(mergeReports(baseLogs.map(readLog)), values.root),
+    relativeTo(mergeReports(headLogs.map(readLog)), values.root),
     { maxDrift },
   );
-  const report = format(diff);
+  const report = format(diff, headLogs);
   if (values.output === undefined) output.stdout(report);
   else writeReport(values.output, report);
 
@@ -117,9 +129,9 @@ function severityOption(value: string | undefined): Severity | undefined {
   throw new UserError(`--fail-on must be one of ${SEVERITIES.join(', ')}, not "${value}"`);
 }
 
-function formatOption(value: string): (diff: Diff) => string {
+function formatOption(value: string): Format {
   if (Object.hasOwn(FORMATS, value)) return FORMATS[value as keyof typeof FORMATS];
-  throw new UserError(`--format must be text, markdown or json, not "${value}"`);
+  throw new UserError(`--format must be text, markdown, json or sarif, not "${value}"`);
 }
 
 function lineOption(value: string): number {
@@ -131,7 +143,7 @@ function hasNew(diff: Diff, threshold: Severity): boolean {
   return withStatus(diff, 'new').some(({ finding }) => atLeast(finding.severity, threshold));
 }
 
-function readReport(path: string): Report {
+function readLogs(path: string): Json[] {
   let files = [path];
   try {
     if (statSync(path).isDirectory()) {
@@ -145,12 +157,12 @@ function readReport(path: string): Report {
   }
   // An empty directory would otherwise pass as a scan that found nothing.
   if (files.length === 0) throw new UserError(`${path}: no .sarif files in this directory`);
-  return mergeReports(files.map(readFile));
+  return files.map(readFile);
 }
 
-function readFile(path: string): Report {
+function readFile(path: string): Json {
   try {
-    return parseSarif(readFileSync(path, 'utf8'));
+    return parseLog(readFileSync(path, 'utf8'));
   } catch (error) {
     if (error instanceof SarifError || isSystemError(error)) {
       throw new UserError(`${path}: ${error.message}`);

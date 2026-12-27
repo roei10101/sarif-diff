@@ -31,6 +31,10 @@ function sarifFile(name: string, ...results: object[]): string {
   return path;
 }
 
+interface Run {
+  results: { baselineState?: string }[];
+}
+
 describe('the example scans', () => {
   it('shows what the change to the service did', () => {
     const { status, stdout } = run(BASE, HEAD);
@@ -62,6 +66,19 @@ describe('options', () => {
       stdout: '',
     });
     expect(JSON.parse(readFileSync(path, 'utf8'))).toMatchObject({ summary: { new: 3 } });
+  });
+
+  it('writes the head scan back as SARIF, one run per file', () => {
+    const head = ['bandit.sarif', 'pqscan.sarif'].map(
+      (name) => JSON.parse(readFileSync(join(HEAD, name), 'utf8')) as { runs: Run[] },
+    );
+    const { runs } = JSON.parse(run('--format', 'sarif', BASE, HEAD).stdout) as { runs: Run[] };
+    expect(runs.map((r) => r.results.map((result) => result.baselineState).sort())).toEqual([
+      ['new', 'new', 'unchanged', 'unchanged', 'unchanged'],
+      ['new', 'unchanged', 'unchanged'],
+    ]);
+    for (const result of runs.flatMap((r) => r.results)) delete result.baselineState;
+    expect(runs).toEqual(head.flatMap((log) => log.runs));
   });
 
   it('applies --root to both scans', () => {

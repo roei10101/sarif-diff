@@ -76,7 +76,7 @@ whose `*.sarif` files are read together.
 | Option                  | Effect                                                                                              |
 | ----------------------- | --------------------------------------------------------------------------------------------------- |
 | `--fail-on <severity>`  | Exit with 1 if a new finding is at least this severe: `critical`, `high`, `medium`, `low` or `info` |
-| `--format <format>`     | `text` (default), `markdown` or `json`                                                              |
+| `--format <format>`     | `text` (default), `markdown`, `json` or [`sarif`](#sarif-output)                                    |
 | `--output <file>`       | Write the report to a file                                                                          |
 | `--root <dir>`          | Make absolute paths below this directory relative. Can be repeated                                  |
 | `--max-drift <lines>`   | How far a finding may move when only its message identifies it (default 100)                        |
@@ -121,6 +121,29 @@ jobs:
 
 Both scans run in the same directory here. If they don't, and the tool writes
 absolute paths, as Ruff and ESLint do, pass both directories with `--root`.
+
+### SARIF output
+
+SARIF has its own field for the outcome of a comparison, `baselineState`.
+`--format sarif` writes the head scan back with that field set, for viewers and
+scripts that understand it:
+
+```sh
+sarif-diff --format sarif --output compared.sarif base.sarif head.sarif
+jq '.runs[].results[] | select(.baselineState == "new") | .ruleId' compared.sarif
+```
+
+| `baselineState` | Meaning                                                                      |
+| --------------- | ---------------------------------------------------------------------------- |
+| `new`           | Not in the base scan, or its suppression was lifted                          |
+| `unchanged`     | In both scans, even if it moved                                              |
+| `updated`       | In both scans, and suppressed since                                          |
+| not set         | Not compared: a passed check, or a result that was not active in either scan |
+
+Everything else stays as the scanner wrote it, including the paths, whatever
+`--root` says. The files of a directory become one log with all their runs.
+Fixed findings are not in the output. SARIF would call them `absent`, but a
+viewer that ignores the field would show them as open problems.
 
 ## How it works
 

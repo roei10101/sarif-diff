@@ -76,3 +76,39 @@ jobs:
       - run: npm run build:web
       - run: npx playwright install --with-deps chromium
       - run: npm run e2e
+
+  action:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # No setup-node: the action has to work with what the runner brings.
+      - name: Pass, because the new findings are only of medium severity
+        id: pass
+        uses: ./
+        with:
+          base: examples/base
+          head: examples/head
+          fail-on: high
+
+      - name: Trip the gate
+        id: gate
+        continue-on-error: true
+        uses: ./
+        with:
+          base: examples/base
+          head: examples/head
+          fail-on: medium
+
+      - name: Check the outcomes
+        env:
+          COUNTS: ${{ steps.pass.outputs.new }} ${{ steps.pass.outputs.fixed }} ${{ steps.pass.outputs.unchanged }}
+          REPORT: ${{ steps.gate.outputs.report }}
+          GATE: ${{ steps.gate.outcome }}
+        run: |
+          test "$COUNTS" = "3 2 5"
+          test "$GATE" = failure
+          test "$(jq .summary.newBySeverity.medium "$REPORT")" -eq 3

@@ -1,0 +1,119 @@
+name: sarif-diff
+description: Compare two SARIF scans and fail only on findings that are new
+author: Roei Duenyas
+
+branding:
+  icon: git-pull-request
+  color: blue
+
+inputs:
+  base:
+    description: The older scan, a SARIF file or a directory of *.sarif files
+    required: true
+  head:
+    description: The newer scan, a SARIF file or a directory of *.sarif files
+    required: true
+  fail-on:
+    description: Fail if a new finding is at least this severe (critical, high, medium, low or info)
+    default: ''
+  root:
+    description: Directories to strip from absolute paths, one per line
+    default: ''
+  allow-missing-tools:
+    description: Accept a head scan that lacks a tool of the base scan
+    default: 'false'
+
+outputs:
+  new:
+    description: Number of new findings
+    value: ${{ steps.compare.outputs.new }}
+  fixed:
+    description: Number of fixed findings
+    value: ${{ steps.compare.outputs.fixed }}
+  unchanged:
+    description: Number of findings that are in both scans
+    value: ${{ steps.compare.outputs.unchanged }}
+  report:
+    description: Path of the comparison as JSON
+    value: ${{ steps.compare.outputs.report }}
+
+runs:
+  using: composite
+  steps:
+    # Built from the action's own checkout, so it is the version the workflow
+    # pinned. The job's Node.js is used as it is: setup-node would change the
+    # version for the steps that follow.
+    - name: Build sarif-diff
+      shell: bash
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+      run: |
+        cd "$ACTION_PATH"
+        if [ -f dist/cli/cli/bin.js ]; then
+          exit 0
+        fi
+        if ! node -e 'const [a, b] = process.versions.node.split("."); process.exit(a > 22 || (a == 22 && b >= 12) ? 0 : 1)'; then
+          echo "::error title=sarif-diff::Node.js 22.12 or newer is required. Add actions/setup-node before this step."
+          exit 1
+        fi
+        # The compiler is a development dependency, which NODE_ENV=production
+        # would leave out.
+        npm ci --include=dev --ignore-scripts --no-audit --no-fund
+        npm run build:cli
+
+    - name: Compare
+      id: compare
+      shell: bash
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+        INPUT_BASE: ${{ inputs.base }}
+        INPUT_HEAD: ${{ inputs.head }}
+        INPUT_FAIL_ON: ${{ inputs.fail-on }}
+        INPUT_ROOT: ${{ inputs.root }}
+        INPUT_ALLOW_MISSING_TOOLS: ${{ inputs.allow-missing-tools }}
+      run: |
+        dir=$(mktemp -d "$RUNNER_TEMP/sarif-diff.XXXXXX")
+        args=()
+        if [ -n "$INPUT_FAIL_ON" ]; then
+          args+=(--fail-on "$INPUT_FAIL_ON")
+        fi
+        if [ "$INPUT_ALLOW_MISSING_TOOLS" = true ]; then
+          args+=(--allow-missing-tools)
+        fi
+        while IFS= read -r root; do
+          if [ -n "$root" ]; then
+            args+=(--root "$root")
+          fi
+        done <<< "$INPUT_ROOT"
+
+        compare() {
+          node "$ACTION_PATH/dist/cli/cli/bin.js" "${args[@]}" --format "$1" --output "$2" \
+            -- "$INPUT_BASE" "$INPUT_HEAD"
+        }
+
+        status=0
+        compare json "$dir/report.json" || status=$?
+        # Without a report the inputs were wrong, and the command said why.
+        if [ ! -f "$dir/report.json" ]; then
+          exit "$status"
+        fi
+
+        # The same comparison, so its status and its messages are known.
+        compare markdown "$dir/report.md" 2> /dev/null || true
+        cat "$dir/report.md" >> "$GITHUB_STEP_SUMMARY"
+
+        # Only numbers go to the log: a line of a report that starts with "::"
+        # would be run as a workflow command.
+        REPORT="$dir/report.json" node -e '
+          const { readFileSync, appendFileSync } = require("node:fs");
+          const { summary } = JSON.parse(readFileSync(process.env.REPORT, "utf8"));
+          const counts = ["new", "fixed", "unchanged"].map((name) => [name, summary[name]]);
+          const lines = counts.map(([name, count]) => `${name}=${count}\n`);
+          appendFileSync(process.env.GITHUB_OUTPUT, lines.join("") + `report=${process.env.REPORT}\n`);
+          console.log(counts.map(([name, count]) => `${count} ${name}`).join(", "));
+        '
+
+        if [ "$status" -eq 1 ]; then
+          echo "::error title=sarif-diff::There are new findings of severity $INPUT_FAIL_ON or worse. See the job summary."
+        fi
+        exit "$status"

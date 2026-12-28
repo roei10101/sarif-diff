@@ -9,6 +9,8 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 - `--format sarif` writes the head scan with the outcome of the comparison in
   the `baselineState` of each result (#2).
+- GitHub Action that compares two scans, writes the job summary and fails on
+  new findings (#4).
 
 ## [0.1.0] - 2026-12-27
 

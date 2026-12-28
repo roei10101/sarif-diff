@@ -113,14 +113,30 @@ jobs:
           bandit -r src -f sarif -o "$RUNNER_TEMP/head.sarif" --exit-zero
           git checkout --quiet "origin/$GITHUB_BASE_REF"
           bandit -r src -f sarif -o "$RUNNER_TEMP/base.sarif" --exit-zero
-      - name: Compare
-        run: |
-          npx --yes github:roei10101/sarif-diff --fail-on medium --format markdown \
-            "$RUNNER_TEMP/base.sarif" "$RUNNER_TEMP/head.sarif" >> "$GITHUB_STEP_SUMMARY"
+      # Newer than v0.1.0, which has no action yet.
+      - uses: roei10101/sarif-diff@69309bd2e39ae7ee3cd5c1662b2b074f6b2b07ed
+        with:
+          base: ${{ runner.temp }}/base.sarif
+          head: ${{ runner.temp }}/head.sarif
+          fail-on: medium
 ```
 
+| Input                 | Effect                                                             |
+| --------------------- | ------------------------------------------------------------------ |
+| `base`, `head`        | The older and the newer scan: a SARIF file, or a directory of them |
+| `fail-on`             | Like `--fail-on`. Without it, new findings don't fail the step     |
+| `root`                | Like `--root`, one directory per line                              |
+| `allow-missing-tools` | `true` accepts a head scan that lacks a tool of the base scan      |
+
+The outputs `new`, `fixed` and `unchanged` are the numbers of findings, and
+`report` is the path of the comparison as JSON. They are set even if the step
+fails, for a later step with `if: always()`.
+
+The action uses the Node.js that is on the runner, 22.12 or newer. If your job
+switches to an older one, run this step before that.
+
 Both scans run in the same directory here. If they don't, and the tool writes
-absolute paths, as Ruff and ESLint do, pass both directories with `--root`.
+absolute paths, as Ruff and ESLint do, pass both directories with `root`.
 
 ### SARIF output
 

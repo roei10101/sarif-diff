@@ -1,16 +1,21 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
+interface Result {
+  text: string;
+  uri?: string;
+  line?: number;
+  rule?: object;
+}
+
 /** Builds a SARIF file with one result per entry, ready for setInputFiles. */
-function sarif(name: string, results: { text: string; line?: number; rule?: object }[]) {
+function sarif(name: string, results: Result[]) {
   const run = {
     tool: { driver: { name: 'scanner', rules: results.map((r) => ({ id: 'R1', ...r.rule })) } },
-    results: results.map(({ text, line = 1 }, ruleIndex) => ({
+    results: results.map(({ text, uri = 'a.ts', line = 1 }, ruleIndex) => ({
       ruleIndex,
       message: { text },
-      locations: [
-        { physicalLocation: { artifactLocation: { uri: 'a.ts' }, region: { startLine: line } } },
-      ],
+      locations: [{ physicalLocation: { artifactLocation: { uri }, region: { startLine: line } } }],
     })),
   };
   const content = JSON.stringify({ version: '2.1.0', runs: [run] });
@@ -42,6 +47,28 @@ test('compares two files that the user picks', async ({ page }) => {
 
   await page.getByRole('button', { name: 'Swap' }).click();
   await expect(status(page, 'fixed')).toHaveText('1 fixed');
+});
+
+test('offers to compare two checkouts by relative path', async ({ page }) => {
+  await page.goto('/');
+  await page
+    .getByLabel('Base')
+    .setInputFiles(sarif('old.sarif', [{ text: 'Kept', uri: 'file:///work/base/src/a.ts' }]));
+  await page
+    .getByLabel('Head')
+    .setInputFiles(sarif('new.sarif', [{ text: 'Kept', uri: 'file:///work/head/src/a.ts' }]));
+  await expect(status(page, 'new')).toHaveText('1 new');
+  await expect(status(page, 'fixed')).toHaveText('1 fixed');
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+
+  await page.getByRole('button', { name: 'Compare relative paths' }).click();
+  await expect(status(page, 'new')).toHaveText('0 new');
+  await status(page, 'unchanged').click();
+  await expect(details(page)).toContainText('src/a.ts:1');
+  await expect(details(page)).not.toContainText('/work');
+
+  await page.getByRole('button', { name: 'Show full paths' }).click();
+  await expect(status(page, 'unchanged')).toHaveText('0 unchanged');
 });
 
 test('explains what is wrong with a file and lets the user try again', async ({ page }) => {

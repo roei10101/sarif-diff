@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { diffReports } from '../core/diff.ts';
+import { relativeTo } from '../core/parse.ts';
+import { findRoots } from '../core/roots.ts';
 import { DropZone } from './DropZone.tsx';
 import { Results } from './Results.tsx';
 import { readExample, type Scan } from './scan.ts';
@@ -8,7 +10,16 @@ import { useTheme } from './theme.ts';
 export function App() {
   const [base, setBase] = useState<Scan>();
   const [head, setHead] = useState<Scan>();
-  const diff = useMemo(() => base && head && diffReports(base.report, head.report), [base, head]);
+  const [relative, setRelative] = useState(false);
+  const roots = useMemo(() => base && head && findRoots(base.report, head.report), [base, head]);
+  const diff = useMemo(() => {
+    if (!base || !head) return undefined;
+    if (!roots || !relative) return diffReports(base.report, head.report);
+    return diffReports(
+      relativeTo(base.report, [roots.base]),
+      relativeTo(head.report, [roots.head]),
+    );
+  }, [base, head, roots, relative]);
 
   useEffect(() => {
     // A file dropped next to a drop zone would otherwise replace the page.
@@ -31,6 +42,7 @@ export function App() {
   const reset = () => {
     setBase(undefined);
     setHead(undefined);
+    setRelative(false);
   };
   const swap = () => {
     setBase(head);
@@ -67,6 +79,23 @@ export function App() {
               </button>
             </div>
           </section>
+          {roots && (
+            <div className="notice" role="note">
+              <p>
+                {relative ? 'Paths are relative to ' : 'The scans ran in different directories, '}
+                <code>{roots.base}</code> and <code>{roots.head}</code>
+                {relative ? '.' : ', so the same file has two paths.'}
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setRelative(!relative);
+                }}
+              >
+                {relative ? 'Show full paths' : 'Compare relative paths'}
+              </button>
+            </div>
+          )}
           <Results diff={diff} />
         </main>
       ) : (

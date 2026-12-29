@@ -37,8 +37,9 @@ npm ci
 ```
 
 **The page.** `npm run dev` prints its address. Drop in two scans, or choose
-the example. `npm run build:web` writes a static copy to `dist/web` that any
-web server can host.
+the example. If the scans ran in two checkouts and have absolute paths, it
+offers to compare them relative to those directories. `npm run build:web`
+writes a static copy to `dist/web` that any web server can host.
 
 **The command.** Compare the example scans:
 
@@ -225,8 +226,6 @@ info.
   while another appears nearby, that shows up as unchanged. The total still
   has to add up, so an additional finding is always reported.
 - A file that was renamed and has no fingerprints shows up as fixed and new.
-- The page can't make absolute paths relative yet. The command can, with
-  `--root`.
 - Results in external property files (`externalPropertyFileReferences`) are not
   read.
 

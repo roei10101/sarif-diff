@@ -11,6 +11,8 @@ and this project follows [Semantic Versioning](https://semver.org/).
   the `baselineState` of each result (#2).
 - GitHub Action that compares two scans, writes the job summary and fails on
   new findings (#4).
+- The page notices that two scans with absolute paths ran in different
+  directories, and offers to compare relative paths (#3).
 
 ## [0.1.0] - 2026-12-27
 

@@ -299,6 +299,24 @@ h1 {
   font-size: 0.875rem;
 }
 
+.notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin-top: 0.75rem;
+  padding: 0.6rem 0.9rem;
+  border-radius: 7px;
+  background: var(--bg-2);
+  font-size: 0.875rem;
+}
+
+.notice p {
+  flex: 1 1 20rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 .tabs {
   display: flex;
   gap: 1.75rem;

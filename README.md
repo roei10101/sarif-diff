@@ -113,13 +113,15 @@ jobs:
       - name: Scan both versions
         run: |
           bandit -r src -f sarif -o "$RUNNER_TEMP/head.sarif" --exit-zero
+          git diff --name-status -M "origin/$GITHUB_BASE_REF" HEAD > "$RUNNER_TEMP/renames.txt"
           git checkout --quiet "origin/$GITHUB_BASE_REF"
           bandit -r src -f sarif -o "$RUNNER_TEMP/base.sarif" --exit-zero
       # Newer than v0.1.0, which has no action yet.
-      - uses: roei10101/sarif-diff@69309bd2e39ae7ee3cd5c1662b2b074f6b2b07ed
+      - uses: roei10101/sarif-diff@9e3087e4255f432eb7425c7c4a2c5e9599bcc170
         with:
           base: ${{ runner.temp }}/base.sarif
           head: ${{ runner.temp }}/head.sarif
+          renames: ${{ runner.temp }}/renames.txt
           fail-on: medium
 ```
 

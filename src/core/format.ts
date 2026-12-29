@@ -157,7 +157,7 @@ function truncate(text: string, length: number): string {
  * Puts text from a report on one line, without the control and bidirectional
  * characters that could rewrite a terminal or disguise what is on screen.
  */
-function printable(text: string): string {
+export function printable(text: string): string {
   return text
     .replace(/\s+/g, ' ')
     .replace(/[\p{Cc}\u200e\u200f\u202a-\u202e\u2066-\u2069]/gu, '\ufffd');

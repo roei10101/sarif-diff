@@ -89,9 +89,14 @@ describe('options', () => {
       sarifFile('a.sarif', result('file:///work/base/x.py')),
       sarifFile('b.sarif', result('file:///work/head/x.py')),
     ];
-    expect(run(...files).stdout).toContain('1 new, 1 fixed, 0 unchanged');
+    const { stdout, stderr } = run(...files);
+    expect(stdout).toContain('1 new, 1 fixed, 0 unchanged');
+    expect(stderr).toContain('ran in "/work/base/" and "/work/head/", pass both with --root');
+
     const roots = ['--root', '/work/base', '--root', '/work/head'];
-    expect(run(...roots, ...files).stdout).toContain('0 new, 0 fixed, 1 unchanged');
+    const relative = run(...roots, ...files);
+    expect(relative.stdout).toContain('0 new, 0 fixed, 1 unchanged');
+    expect(relative.stderr).toBe('');
   });
 
   it('applies --renames', () => {

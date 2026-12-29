@@ -141,7 +141,8 @@ The action uses the Node.js that is on the runner, 22.12 or newer. If your job
 switches to an older one, run this step before that.
 
 Both scans run in the same directory here. If they don't, and the tool writes
-absolute paths, as Ruff and ESLint do, pass both directories with `root`.
+absolute paths, as Ruff and ESLint do, pass both directories with `root`. The
+log names them if you forget.
 
 ### Renamed files
 

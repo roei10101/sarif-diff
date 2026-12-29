@@ -2,10 +2,11 @@ import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { DEFAULT_MAX_DRIFT, diffReports, type Diff } from '../core/diff.ts';
-import { toJson, toMarkdown, toText, withStatus } from '../core/format.ts';
+import { printable, toJson, toMarkdown, toText, withStatus } from '../core/format.ts';
 import type { Json } from '../core/json.ts';
 import { mergeReports, parseLog, readLog, relativeTo, SarifError } from '../core/parse.ts';
 import { parseRenames, RenamesError } from '../core/renames.ts';
+import { findRoots } from '../core/roots.ts';
 import { toSarif } from '../core/sarif.ts';
 import { atLeast, isSeverity, SEVERITIES, type Severity } from '../core/severity.ts';
 
@@ -89,11 +90,17 @@ function run(args: string[], version: string, output: Output): number {
 
   const baseLogs = readLogs(base);
   const headLogs = readLogs(head);
-  const diff = diffReports(
-    relativeTo(mergeReports(baseLogs.map(readLog)), values.root),
-    relativeTo(mergeReports(headLogs.map(readLog)), values.root),
-    { maxDrift, ...(renames && { renames }) },
-  );
+  const baseReport = relativeTo(mergeReports(baseLogs.map(readLog)), values.root);
+  const headReport = relativeTo(mergeReports(headLogs.map(readLog)), values.root);
+  const roots = findRoots(baseReport, headReport);
+  if (roots !== undefined) {
+    const found = printable(`"${roots.base}" and "${roots.head}"`);
+    output.stderr(`sarif-diff: the scans ran in ${found}, pass both with --root\n`);
+  }
+  const diff = diffReports(baseReport, headReport, {
+    maxDrift,
+    ...(renames && { renames }),
+  });
   const report = format(diff, headLogs);
   if (values.output === undefined) output.stdout(report);
   else writeReport(values.output, report);

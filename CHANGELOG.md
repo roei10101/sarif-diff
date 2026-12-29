@@ -13,6 +13,8 @@ and this project follows [Semantic Versioning](https://semver.org/).
   new findings (#4).
 - The page notices that two scans with absolute paths ran in different
   directories, and offers to compare relative paths (#3).
+- `--renames` reads the output of `git diff --name-status` and follows findings
+  into renamed files (#5).
 
 ## [0.1.0] - 2026-12-27
 

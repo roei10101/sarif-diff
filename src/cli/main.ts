@@ -5,6 +5,7 @@ import { DEFAULT_MAX_DRIFT, diffReports, type Diff } from '../core/diff.ts';
 import { toJson, toMarkdown, toText, withStatus } from '../core/format.ts';
 import type { Json } from '../core/json.ts';
 import { mergeReports, parseLog, readLog, relativeTo, SarifError } from '../core/parse.ts';
+import { parseRenames, RenamesError } from '../core/renames.ts';
 import { toSarif } from '../core/sarif.ts';
 import { atLeast, isSeverity, SEVERITIES, type Severity } from '../core/severity.ts';
 
@@ -22,6 +23,8 @@ Options:
   --root <dir>            make absolute paths below this directory relative, for
                           tools such as Ruff and ESLint; can be repeated, once
                           per checkout
+  --renames <file>        follow findings into renamed files; <file> is the
+                          output of "git diff --name-status -M <base> <head>"
   --max-drift <lines>     how far a finding that has neither a fingerprint nor a
                           code snippet may move (default: ${DEFAULT_MAX_DRIFT})
   --allow-missing-tools   don't exit with 2 if a tool of the base scan is missing
@@ -82,13 +85,14 @@ function run(args: string[], version: string, output: Output): number {
   const failOn = severityOption(values['fail-on']);
   const format = formatOption(values.format);
   const maxDrift = lineOption(values['max-drift']);
+  const renames = values.renames === undefined ? undefined : readFile(values.renames, parseRenames);
 
   const baseLogs = readLogs(base);
   const headLogs = readLogs(head);
   const diff = diffReports(
     relativeTo(mergeReports(baseLogs.map(readLog)), values.root),
     relativeTo(mergeReports(headLogs.map(readLog)), values.root),
-    { maxDrift },
+    { maxDrift, ...(renames && { renames }) },
   );
   const report = format(diff, headLogs);
   if (values.output === undefined) output.stdout(report);
@@ -113,6 +117,7 @@ function parse(args: string[]) {
         format: { type: 'string', default: 'text' },
         output: { type: 'string' },
         root: { type: 'string', multiple: true, default: [] },
+        renames: { type: 'string' },
         'max-drift': { type: 'string', default: String(DEFAULT_MAX_DRIFT) },
         'allow-missing-tools': { type: 'boolean', default: false },
         version: { type: 'boolean', default: false },
@@ -157,14 +162,14 @@ function readLogs(path: string): Json[] {
   }
   // An empty directory would otherwise pass as a scan that found nothing.
   if (files.length === 0) throw new UserError(`${path}: no .sarif files in this directory`);
-  return files.map(readFile);
+  return files.map((file) => readFile(file, parseLog));
 }
 
-function readFile(path: string): Json {
+function readFile<T>(path: string, parse: (text: string) => T): T {
   try {
-    return parseLog(readFileSync(path, 'utf8'));
+    return parse(readFileSync(path, 'utf8'));
   } catch (error) {
-    if (error instanceof SarifError || isSystemError(error)) {
+    if (error instanceof SarifError || error instanceof RenamesError || isSystemError(error)) {
       throw new UserError(`${path}: ${error.message}`);
     }
     throw error;

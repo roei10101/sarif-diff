@@ -80,6 +80,7 @@ whose `*.sarif` files are read together.
 | `--format <format>`     | `text` (default), `markdown`, `json` or [`sarif`](#sarif-output)                                    |
 | `--output <file>`       | Write the report to a file                                                                          |
 | `--root <dir>`          | Make absolute paths below this directory relative. Can be repeated                                  |
+| `--renames <file>`      | Follow findings into [renamed files](#renamed-files)                                                |
 | `--max-drift <lines>`   | How far a finding may move when only its message identifies it (default 100)                        |
 | `--allow-missing-tools` | Accept a head scan that lacks a tool of the base scan                                               |
 
@@ -139,6 +140,19 @@ switches to an older one, run this step before that.
 Both scans run in the same directory here. If they don't, and the tool writes
 absolute paths, as Ruff and ESLint do, pass both directories with `root`.
 
+### Renamed files
+
+Without fingerprints, a finding is tied to its file, and a renamed file turns
+all of its findings into fixed and new ones. Git knows the new names:
+
+```sh
+git diff --name-status -M main HEAD > renames.txt
+sarif-diff --renames renames.txt base.sarif head.sarif
+```
+
+The names in that list start at the root of the repository, so run the scanner
+there as well, or make its paths relative to it with `--root`.
+
 ### SARIF output
 
 SARIF has its own field for the outcome of a comparison, `baselineState`.
@@ -190,6 +204,8 @@ once:
 4. **Message.** Same file and message, at most `--max-drift` lines apart.
 5. **Moved file.** Same code and message in a file of the same name.
 
+With `--renames`, a file counts as the same one under its old and its new name.
+
 Within a pass, the closest lines are paired first. If a tool fingerprints a
 rule in both scans, passes 2 to 5 are skipped for those findings: the tool
 knows better than a guess from the outside.
@@ -225,7 +241,8 @@ info.
   apart unless the tool writes fingerprints or code snippets. If one is fixed
   while another appears nearby, that shows up as unchanged. The total still
   has to add up, so an additional finding is always reported.
-- A file that was renamed and has no fingerprints shows up as fixed and new.
+- A finding without a fingerprint in a renamed file shows up as fixed and new,
+  unless the command gets the renames. The page doesn't read them.
 - Results in external property files (`externalPropertyFileReferences`) are not
   read.
 

@@ -94,6 +94,17 @@ describe('options', () => {
     expect(run(...roots, ...files).stdout).toContain('0 new, 0 fixed, 1 unchanged');
   });
 
+  it('applies --renames', () => {
+    const result = (uri: string) => ({
+      locations: [{ physicalLocation: { artifactLocation: { uri } } }],
+    });
+    const files = [sarifFile('a.sarif', result('old.py')), sarifFile('b.sarif', result('new.py'))];
+    const renames = join(dir, 'renames.txt');
+    writeFileSync(renames, 'R100\told.py\tnew.py\n');
+    expect(run(...files).stdout).toContain('1 new, 1 fixed, 0 unchanged');
+    expect(run('--renames', renames, ...files).stdout).toContain('0 new, 0 fixed, 1 unchanged');
+  });
+
   it('applies --max-drift', () => {
     const result = (startLine: number) => ({
       locations: [{ physicalLocation: { region: { startLine } } }],
@@ -139,6 +150,8 @@ describe('mistakes', () => {
     [['--max-drift', '1e3', BASE, HEAD], '--max-drift must be'],
     [['missing.sarif', HEAD], 'missing.sarif'],
     [['package.json', HEAD], 'package.json: not a SARIF file'],
+    [['--renames', 'package.json', BASE, HEAD], 'package.json: line 1 is not in the format'],
+    [['--renames', 'missing.txt', BASE, HEAD], 'missing.txt'],
     [['--output', 'missing/dir/report', BASE, HEAD], 'missing/dir/report'],
   ])('%j', (args, message) => {
     const { status, stdout, stderr } = run(...args);

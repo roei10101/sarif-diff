@@ -87,6 +87,34 @@ describe('evidence', () => {
   });
 });
 
+describe('a renamed file', () => {
+  const renames = new Map([['old.ts', 'new.ts']]);
+  const before = [finding({ path: 'old.ts' })];
+
+  it('is the same file', () => {
+    const after = [finding({ path: 'new.ts', line: 12 })];
+    expect(statuses(before, after)).toHaveLength(2);
+    expect(statuses(before, after, { renames })).toEqual([['unchanged', 12, 'message']]);
+  });
+
+  it('keeps its old path in the finding of the base scan', () => {
+    const { changes } = diffReports(report(...before), report(finding({ path: 'new.ts' })), {
+      renames,
+    });
+    expect(changes[0]).toMatchObject({
+      finding: { path: 'new.ts' },
+      previous: { path: 'old.ts' },
+    });
+    const gone = diffReports(report(...before), report(), { renames });
+    expect(gone.changes).toMatchObject([{ status: 'fixed', finding: { path: 'old.ts' } }]);
+  });
+
+  it('is not mixed up with a new file at its old path', () => {
+    const after = [finding({ path: 'old.ts' })];
+    expect(statuses(before, after, { renames })).toHaveLength(2);
+  });
+});
+
 it('counts duplicates instead of matching them all to one finding', () => {
   const before = [finding({ line: 10 }), finding({ line: 50 })];
   const after = [finding({ line: 12 }), finding({ line: 14 }), finding({ line: 54 })];

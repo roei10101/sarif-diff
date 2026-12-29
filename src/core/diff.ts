@@ -36,6 +36,8 @@ export interface DiffOptions {
    * identifies it. Further away, it counts as a different finding.
    */
   maxDrift?: number;
+  /** New paths of files that were renamed since the base scan, by their old path. */
+  renames?: ReadonlyMap<string, string>;
 }
 
 export const DEFAULT_MAX_DRIFT = 100;
@@ -43,6 +45,7 @@ export const DEFAULT_MAX_DRIFT = 100;
 /** Compares two scans of the same code, "base" being the older one. */
 export function diffReports(base: Report, head: Report, options: DiffOptions = {}): Diff {
   const maxDrift = options.maxDrift ?? DEFAULT_MAX_DRIFT;
+  const renames = options.renames ?? new Map<string, string>();
   const missingTools = findMissingTools(base, head);
   // Without a complete newer run, a finding that is gone may be anything but fixed.
   const incomplete = new Set(missingTools.filter((t) => t.scan === 'head').map((t) => t.name));
@@ -54,7 +57,7 @@ export function diffReports(base: Report, head: Report, options: DiffOptions = {
   for (const key of new Set([...headGroups.keys(), ...baseGroups.keys()])) {
     const after = headGroups.get(key) ?? [];
     const before = baseGroups.get(key) ?? [];
-    const matches = matchFindings(before, after, maxDrift);
+    const matches = matchFindings(before, after, maxDrift, renames);
 
     for (const finding of after) {
       const change = describe(finding, matches.get(finding));
@@ -104,6 +107,9 @@ interface Match {
   matchedBy: MatchedBy;
 }
 
+/** Lists the keys of a finding. The path is the one its file has in the newer scan. */
+type KeysOf = (finding: Finding, path: string) => string[];
+
 /**
  * Pairs the findings of one rule, each at most once. Every pass uses weaker
  * evidence than the one before it and only sees what is still unpaired.
@@ -112,18 +118,19 @@ function matchFindings(
   before: readonly Finding[],
   after: readonly Finding[],
   maxDrift: number,
+  renames: ReadonlyMap<string, string>,
 ): Map<Finding, Match> {
   const matches = new Map<Finding, Match>();
   const taken = new Set<Finding>();
 
-  const pass = (matchedBy: MatchedBy, keysOf: (f: Finding) => string[], limit = Infinity) => {
+  const pass = (matchedBy: MatchedBy, keysOf: KeysOf, limit = Infinity) => {
     const candidates = groupByKeys(
       before.filter((f) => !taken.has(f)),
-      keysOf,
+      (f) => keysOf(f, renames.get(f.path) ?? f.path),
     );
     const open = groupByKeys(
       after.filter((f) => !matches.has(f)),
-      keysOf,
+      (f) => keysOf(f, f.path),
     );
     for (const [key, findings] of open) {
       // One finding can be listed under several keys, so check again.
@@ -137,7 +144,7 @@ function matchFindings(
   };
 
   const prints = (f: Finding) => Object.entries(f.fingerprints).map((entry) => key(...entry));
-  pass('fingerprint', (f) => prints(f).map((print) => key(f.path, print)));
+  pass('fingerprint', (f, path) => prints(f).map((print) => key(path, print)));
   pass('fingerprint', prints);
 
   // Where the tool fingerprints this rule in both scans, its verdict is final:
@@ -146,20 +153,23 @@ function matchFindings(
   const settled = new Set(
     after.flatMap((f) => Object.keys(f.fingerprints)).filter((name) => older.has(name)),
   );
-  const weak = (keyOf: (f: Finding) => string | undefined) => (f: Finding) => {
-    const found = Object.keys(f.fingerprints).some((n) => settled.has(n)) ? undefined : keyOf(f);
-    return found === undefined ? [] : [found];
-  };
-  const sameMessage = weak((f) => key(f.path, f.message));
+  const weak =
+    (keyOf: (f: Finding, path: string) => string | undefined): KeysOf =>
+    (f, path) => {
+      if (Object.keys(f.fingerprints).some((name) => settled.has(name))) return [];
+      const found = keyOf(f, path);
+      return found === undefined ? [] : [found];
+    };
+  const sameMessage = weak((f, path) => key(path, f.message));
   pass('location', sameMessage, 0);
   pass(
     'code',
-    weak((f) => (hasCode(f) ? key(f.path, code(f)) : undefined)),
+    weak((f, path) => (hasCode(f) ? key(path, code(f)) : undefined)),
   );
   pass('message', sameMessage, maxDrift);
   pass(
     'moved file',
-    weak((f) => (hasCode(f) ? key(fileName(f.path), code(f), f.message) : undefined)),
+    weak((f, path) => (hasCode(f) ? key(fileName(path), code(f), f.message) : undefined)),
   );
   return matches;
 }

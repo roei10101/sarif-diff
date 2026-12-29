@@ -103,12 +103,27 @@ jobs:
           head: examples/head
           fail-on: medium
 
+      - name: List renames
+        run: printf 'R100\texports.py\tservice/exports.py\n' > "$RUNNER_TEMP/renames.txt"
+
+      # The examples have no renamed file, so findings that stop matching show
+      # that the list was read.
+      - name: Follow renames
+        id: renames
+        uses: ./
+        with:
+          base: examples/base
+          head: examples/head
+          renames: ${{ runner.temp }}/renames.txt
+
       - name: Check the outcomes
         env:
           COUNTS: ${{ steps.pass.outputs.new }} ${{ steps.pass.outputs.fixed }} ${{ steps.pass.outputs.unchanged }}
+          RENAMED: ${{ steps.renames.outputs.unchanged }}
           REPORT: ${{ steps.gate.outputs.report }}
           GATE: ${{ steps.gate.outcome }}
         run: |
           test "$COUNTS" = "3 2 5"
+          test "$RENAMED" -lt 5
           test "$GATE" = failure
           test "$(jq .summary.newBySeverity.medium "$REPORT")" -eq 3

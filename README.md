@@ -128,6 +128,7 @@ jobs:
 | `base`, `head`        | The older and the newer scan: a SARIF file, or a directory of them |
 | `fail-on`             | Like `--fail-on`. Without it, new findings don't fail the step     |
 | `root`                | Like `--root`, one directory per line                              |
+| `renames`             | Like `--renames`, see [renamed files](#renamed-files)              |
 | `allow-missing-tools` | `true` accepts a head scan that lacks a tool of the base scan      |
 
 The outputs `new`, `fixed` and `unchanged` are the numbers of findings, and

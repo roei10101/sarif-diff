@@ -19,6 +19,9 @@ inputs:
   root:
     description: Directories to strip from absolute paths, one per line
     default: ''
+  renames:
+    description: File with the output of "git diff --name-status -M", to follow findings into renamed files
+    default: ''
   allow-missing-tools:
     description: Accept a head scan that lacks a tool of the base scan
     default: 'false'
@@ -70,12 +73,16 @@ runs:
         INPUT_HEAD: ${{ inputs.head }}
         INPUT_FAIL_ON: ${{ inputs.fail-on }}
         INPUT_ROOT: ${{ inputs.root }}
+        INPUT_RENAMES: ${{ inputs.renames }}
         INPUT_ALLOW_MISSING_TOOLS: ${{ inputs.allow-missing-tools }}
       run: |
         dir=$(mktemp -d "$RUNNER_TEMP/sarif-diff.XXXXXX")
         args=()
         if [ -n "$INPUT_FAIL_ON" ]; then
           args+=(--fail-on "$INPUT_FAIL_ON")
+        fi
+        if [ -n "$INPUT_RENAMES" ]; then
+          args+=(--renames "$INPUT_RENAMES")
         fi
         if [ "$INPUT_ALLOW_MISSING_TOOLS" = true ]; then
           args+=(--allow-missing-tools)

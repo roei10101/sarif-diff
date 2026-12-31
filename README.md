@@ -154,6 +154,9 @@ git diff --name-status -M main HEAD > renames.txt
 sarif-diff --renames renames.txt base.sarif head.sarif
 ```
 
+The page asks for the same list when a comparison looks as if files had been
+renamed.
+
 The names in that list start at the root of the repository, so run the scanner
 there as well, or make its paths relative to it with `--root`.
 
@@ -246,7 +249,7 @@ info.
   while another appears nearby, that shows up as unchanged. The total still
   has to add up, so an additional finding is always reported.
 - A finding without a fingerprint in a renamed file shows up as fixed and new,
-  unless the command gets the renames. The page doesn't read them.
+  unless the comparison gets the [renames](#renamed-files).
 - Results in external property files (`externalPropertyFileReferences`) are not
   read.
 

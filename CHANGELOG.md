@@ -14,7 +14,8 @@ and this project follows [Semantic Versioning](https://semver.org/).
 - The page notices that two scans with absolute paths ran in different
   directories, and offers to compare relative paths (#3).
 - `--renames` reads the output of `git diff --name-status` and follows findings
-  into renamed files (#5).
+  into renamed files (#5). The page offers to read the same list when a
+  comparison looks as if files had been renamed.
 - The command names the directories to pass with `--root` when two scans with
   absolute paths ran in different ones.
 

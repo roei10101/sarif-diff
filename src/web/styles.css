@@ -317,6 +317,15 @@ h1 {
   overflow-wrap: anywhere;
 }
 
+.notice p.error {
+  flex-basis: 100%;
+  color: var(--added);
+}
+
+.notice p.error:empty {
+  display: none;
+}
+
 .tabs {
   display: flex;
   gap: 1.75rem;

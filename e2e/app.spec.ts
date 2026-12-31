@@ -71,6 +71,37 @@ test('offers to compare two checkouts by relative path', async ({ page }) => {
   await expect(status(page, 'unchanged')).toHaveText('0 unchanged');
 });
 
+test('follows findings into renamed files', async ({ page }) => {
+  await page.goto('/');
+  await page.getByLabel('Base').setInputFiles(sarif('old.sarif', [{ text: 'Kept', uri: 'a.ts' }]));
+  await page
+    .getByLabel('Head')
+    .setInputFiles(sarif('new.sarif', [{ text: 'Kept', uri: 'lib/b.ts' }]));
+  await expect(status(page, 'new')).toHaveText('1 new');
+  await expect(page.getByText('Some files may have been renamed.')).toBeVisible();
+
+  const choose = async (content: string) => {
+    const chooser = page.waitForEvent('filechooser');
+    await page.getByRole('button', { name: 'Add renames' }).click();
+    const buffer = Buffer.from(content);
+    await (await chooser).setFiles({ name: 'renames.txt', mimeType: 'text/plain', buffer });
+  };
+  await choose('a.ts -> lib/b.ts\n');
+  await expect(page.getByRole('alert')).toContainText('renames.txt: line 1 is not in the format');
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+
+  await choose('R100\ta.ts\tlib/b.ts\n');
+  await expect(page.getByText('followed into 1 renamed file from renames.txt')).toBeVisible();
+  await expect(status(page, 'new')).toHaveText('0 new');
+  await expect(status(page, 'unchanged')).toHaveText('1 unchanged');
+
+  await page.getByRole('button', { name: 'Swap' }).click();
+  await expect(status(page, 'unchanged')).toHaveText('1 unchanged');
+
+  await page.getByRole('button', { name: 'Ignore renames' }).click();
+  await expect(status(page, 'unchanged')).toHaveText('0 unchanged');
+});
+
 test('explains what is wrong with a file and lets the user try again', async ({ page }) => {
   await page.goto('/');
   const base = page.getByLabel('Base');

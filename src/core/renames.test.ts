@@ -1,5 +1,8 @@
 import { expect, it } from 'vitest';
-import { parseRenames, RenamesError } from './renames.ts';
+import { diffReports } from './diff.ts';
+import type { Finding } from './finding.ts';
+import { parseRenames, RenamesError, reverseRenames, suggestsRenames } from './renames.ts';
+import { finding, report } from './testing.ts';
 
 const parse = (...lines: string[]) => [...parseRenames(lines.join('\n'))];
 
@@ -28,4 +31,30 @@ it.each([
 ])('rejects %s', (_, lines, message) => {
   expect(() => parse(...lines)).toThrow(RenamesError);
   expect(() => parse(...lines)).toThrow(message);
+});
+
+it('reverses renames for a comparison in the other direction', () => {
+  expect([...reverseRenames(new Map([['old.ts', 'new.ts']]))]).toEqual([['new.ts', 'old.ts']]);
+});
+
+const at = (path: string, overrides: Partial<Finding> = {}) => finding({ path, ...overrides });
+
+it.each<[string, Finding[], Finding[], boolean]>([
+  ['a finding that changed its file', [at('old.ts')], [at('new.ts')], true],
+  ['findings of different rules', [at('old.ts')], [at('new.ts', { ruleId: 'R2' })], false],
+  [
+    'an old file that is still there',
+    [at('old.ts'), at('old.ts', { ruleId: 'R2' })],
+    [at('new.ts'), at('old.ts', { ruleId: 'R2' })],
+    false,
+  ],
+  [
+    'a new file that was there before',
+    [at('old.ts'), at('new.ts', { ruleId: 'R2' })],
+    [at('new.ts'), at('new.ts', { ruleId: 'R2' })],
+    false,
+  ],
+  ['only new findings', [], [at('new.ts')], false],
+])('judges whether files may have been renamed: %s', (_, before, after, expected) => {
+  expect(suggestsRenames(diffReports(report(...before), report(...after)))).toBe(expected);
 });

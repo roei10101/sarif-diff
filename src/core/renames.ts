@@ -1,3 +1,6 @@
+import type { Diff } from './diff.ts';
+import type { Finding } from './finding.ts';
+
 /** The text is not a list of renames. The message is meant for the user. */
 export class RenamesError extends Error {
   override name = 'RenamesError';
@@ -49,4 +52,33 @@ function unquote(path: string): string {
     else bytes.push(...new TextEncoder().encode(part));
   }
   return new TextDecoder().decode(Uint8Array.from(bytes));
+}
+
+/** The same renames, seen from the newer scan. */
+export function reverseRenames(renames: ReadonlyMap<string, string>): Map<string, string> {
+  return new Map([...renames].map(([from, to]) => [to, from]));
+}
+
+/**
+ * Whether a comparison looks as if files had been renamed: a rule lost a
+ * finding in a file that only the older scan names, and gained one in a file
+ * that only the newer scan names.
+ */
+export function suggestsRenames({ changes }: Diff): boolean {
+  const before = new Set<string>();
+  const after = new Set<string>();
+  for (const { status, finding, previous } of changes) {
+    if (status !== 'fixed') after.add(finding.path);
+    if (status === 'fixed') before.add(finding.path);
+    else if (previous) before.add(previous.path);
+  }
+  const rule = ({ tool, ruleId }: Finding) => JSON.stringify([tool, ruleId]);
+  const gone = new Set<string>();
+  for (const { status, finding } of changes) {
+    if (status === 'fixed' && !after.has(finding.path)) gone.add(rule(finding));
+  }
+  return changes.some(
+    ({ status, finding }) =>
+      status === 'new' && !before.has(finding.path) && gone.has(rule(finding)),
+  );
 }
